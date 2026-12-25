@@ -37,6 +37,7 @@ void main() {
   viewPos = (gl_ModelViewMatrix * gl_Vertex).xyz;
 
   gl_Position = dhProjection * vec4(viewPos, 1.0);
+  materialID = dhMaterialId;
 }
 
 #endif
@@ -100,6 +101,13 @@ void main() {
     noiseCoord = ivec2(noisePos.xy);
   }
 
+  #ifdef DISTANT_HORIZONS_TEXTURES
+    if (dh_hasTexture()) {
+        vec4 tile = dh_sampleTexture();
+        vec3 texturedColor = clamp(albedo.rgb * (tile.rgb * 2.0), 0.0, 1.0);
+        albedo.rgb = mix(albedo.rgb, texturedColor, tile.a);
+    }
+  #else
   albedo.rgb *= 1.1;
   if (isLeaves(materialID)) {
     albedo.rgb *= mix(0.7, 1.2, texelFetch(noisetex, noiseCoord, 0).r);
@@ -107,12 +115,13 @@ void main() {
     albedo.rgb *= mix(0.95, 1.05, texelFetch(noisetex, noiseCoord, 0).r);
   }
 
-  albedo.rgb = pow(albedo.rgb, vec3(2.2));
+  #endif
+    albedo.rgb = pow(albedo.rgb, vec3(2.2));
 
   Material material;
   material.albedo = albedo.rgb;
   material.roughness = 1.0;
-  material.f0 = vec3(0.4);
+  material.f0 = vec3(0.04);
   material.metalID = NO_METAL;
   material.porosity = 0.0;
   material.sss = 0.0;
@@ -121,7 +130,6 @@ void main() {
 
   if (isPlant(materialID)) {
     material.sss = 1.0;
-    material.f0 = vec3(0.04);
     material.roughness = 0.5;
   }
 
@@ -149,6 +157,7 @@ void main() {
     material.f0 = vec3(0.02);
     material.roughness = 0.0;
     color = vec4(0.0);
+    materialID = 1001; // AWFUL FIX, TODO not this
   } else {
     color.rgb = getShadedColor(
       material,
