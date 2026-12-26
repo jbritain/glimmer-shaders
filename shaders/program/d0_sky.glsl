@@ -30,6 +30,7 @@ void main() {
 #ifdef fsh
 #include "/lib/atmosphere/sky/sky.glsl"
 #include "/lib/atmosphere/clouds.glsl"
+#include "/lib/lighting/sphericalHarmonics.glsl"
 
 in vec2 texcoord;
 
@@ -64,7 +65,11 @@ void main() {
 
     vec3 worldDir = mat3(gbufferModelViewInverse) * normalize(viewPos);
 
+    // if(texcoord.x > 0.5){
     color.rgb = getSky(color.rgb, worldDir, true);
+    // } else {
+      // color.rgb = decodeSHL2(skySH, worldDir);
+    // }
     #ifdef WORLD_OVERWORLD
     vec3 transmittance;
 

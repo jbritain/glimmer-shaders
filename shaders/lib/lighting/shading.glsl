@@ -18,6 +18,7 @@
 #include "/lib/lighting/brdf.glsl"
 #include "/lib/lighting/shadows.glsl"
 #include "/lib/util/spheremap.glsl"
+#include "/lib/lighting/sphericalHarmonics.glsl"
 
 vec3 getShadedColor(
   Material material,
@@ -64,7 +65,7 @@ vec3 getShadedColor(
 
   vec3 diffuse =
     material.albedo *
-    (weatherSkylightColor *
+    (decodeSHL2(skySH, normalize(mat3(gbufferModelViewInverse) * mappedNormal)) *
       pow2(lightmap.y) *
       (material.ao * 0.5 + 0.5) *
       ambientOcclusion +
@@ -74,6 +75,8 @@ vec3 getShadedColor(
         0.002 *
         clamp01(1.0 - darknessLightFactor * 2.5) +
       vec3(ambient) * material.ao * ambientOcclusion);
+
+  diffuse /= PI;
 
   vec3 fresnel = fresnelRoughness(
     material,

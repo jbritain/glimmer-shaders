@@ -68,6 +68,7 @@ layout(std430, binding = 0) buffer environmentData {
   vec3 skylightColor;
   float weatherFrameTimeCounter; // only increments when it is raining
   uint encodedHeldLightColor;
+  vec3[9] skySH;
 };
 
 layout(std430, binding = 1) buffer smoothedData {

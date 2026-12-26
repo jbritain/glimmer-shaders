@@ -111,6 +111,7 @@ void main() {
 #include "/lib/dhBlend.glsl"
 #include "/lib/endPortal.glsl"
 #include "/lib/water/puddles.glsl"
+#include "/lib/lighting/sphericalHarmonics.glsl"
 
 in vec2 lmcoord;
 in vec2 texcoord;
